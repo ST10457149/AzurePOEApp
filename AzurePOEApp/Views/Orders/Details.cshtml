@@ -1,0 +1,65 @@
+@model AzurePOEApp.Models.Order
+
+@{
+    ViewData["Title"] = "Order Details";
+}
+
+<h1 class="mb-4">Order Details</h1>
+
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Order Information</h5>
+                <p><strong>Order Number:</strong> @Model.OrderNumber</p>
+                <p><strong>Order Date:</strong> @Model.CreatedAt.ToString("yyyy-MM-dd HH:mm:ss")</p>
+                <p><strong>Status:</strong> <span class="badge bg-@(Model.Status == "Completed" ? "success" : Model.Status == "Processing" ? "warning" : Model.Status == "Cancelled" ? "danger" : "secondary")">@Model.Status</span></p>
+                <p><strong>Shipping Address:</strong> @Model.ShippingAddress</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Order Total</h5>
+                <p class="h3 text-success">$@Model.TotalAmount.ToString("F2")</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h5 class="mb-3">Order Items</h5>
+<div class="table-responsive">
+    <table class="table table-striped">
+        <thead class="table-dark">
+            <tr>
+                <th>Product</th>
+                <th>Price</th>
+                <th>Quantity</th>
+                <th>Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.OrderItems)
+            {
+                <tr>
+                    <td>@item.Product?.Name</td>
+                    <td>$@item.UnitPrice.ToString("F2")</td>
+                    <td>@item.Quantity</td>
+                    <td>$@item.LineTotal.ToString("F2")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<div class="mt-4">
+    <a href="/Orders" class="btn btn-secondary">Back to Orders</a>
+    @if (Model.Status != "Completed" && Model.Status != "Cancelled")
+    {
+        <form asp-controller="Orders" asp-action="Cancel" method="post" class="d-inline">
+            <input type="hidden" name="id" value="@Model.Id" />
+            <button type="submit" class="btn btn-danger" onclick="return confirm('Are you sure?')">Cancel Order</button>
+        </form>
+    }
+</div>
